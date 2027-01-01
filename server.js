@@ -1,84 +1,65 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
-const session = require('express-session');
+const path = require('path');
+require('dotenv').config();
 
 const app = express();
+const PORT = process.env.PORT || 3000;
+
+// 1. Parse form data & JSON
+app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'public'))); // or '.' if HTML is in root
 
-app.use(session({
-  secret: process.env.SESSION_SECRET || 'rorki-secret-key',
-  resave: false,
-  saveUninitialized: false
-}));
-
+// 2. Connect to MongoDB Atlas
 mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('Connected to MongoDB'))
-  .catch(err => console.error('DB Error:', err));
+  .then(() => console.log('Connected to MongoDB Atlas'))
+  .catch((err) => console.error('MongoDB error:', err));
 
-const UserSchema = new mongoose.Schema({
-  username: { type: String, unique: true, required: true },
-  password: { type: String, required: true },
-  role: { type: String, default: 'user' },
-  bio: { type: String, default: 'No bio yet' },
-  rap: { type: Number, default: 0 },
-  items: { type: [String], default: [] }
+// 3. Basic User Schema
+const userSchema = new mongoose.Schema({
+  username: { type: String, required: true, unique: true },
+  password: { type: String, required: true } // Note: use bcrypt in production!
+});
+const User = mongoose.model('User', userSchema);
+
+// 4. Serve Login Page
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-const User = mongoose.model('User', UserSchema);
-
-app.post('/api/signup', async (req, res) => {
+// 5. Handle Login Form (POST /login)
+app.post('/login', async (req, res) => {
   try {
     const { username, password } = req.body;
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const userCount = await User.countDocuments();
-    const role = userCount === 0 ? 'owner' : 'user';
+    const user = await User.findOne({ username, password });
 
-    const newUser = await User.create({
-      username,
-      password: hashedPassword,
-      role
-    });
+    if (!user) {
+      return res.status(401).send('Invalid username or password. <a href="/">Try again</a>');
+    }
 
-    req.session.userId = newUser._id;
-    res.json({ success: true, role });
+    // Success -> redirect to your home/dashboard page
+    res.redirect('/home.html');
   } catch (err) {
-    res.status(400).json({ error: 'Username already taken or invalid.' });
+    console.error(err);
+    res.status(500).send('Server error');
   }
 });
 
-app.post('/api/login', async (req, res) => {
-  const { username, password } = req.body;
-  const user = await User.findOne({ username });
-  if (!user || !(await bcrypt.compare(password, user.password))) {
-    return res.status(401).json({ error: 'Invalid username or password.' });
+// 6. Handle Sign Up Form (POST /signup)
+app.post('/signup', async (req, res) => {
+  try {
+    const { username, password } = req.body;
+    const existing = await User.findOne({ username });
+    if (existing) {
+      return res.status(400).send('Username already taken.');
+    }
+    await User.create({ username, password });
+    res.redirect('/');
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Signup error');
   }
-  req.session.userId = user._id;
-  res.json({ success: true });
 });
 
-app.get('/api/me', async (req, res) => {
-  if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
-  const user = await User.findById(req.session.userId).select('-password');
-  res.json(user);
-});
-
-app.post('/api/owner/grant', async (req, res) => {
-  if (!req.session.userId) return res.status(401).json({ error: 'Unauthorized' });
-  const admin = await User.findById(req.session.userId);
-  if (admin.role !== 'owner') return res.status(403).json({ error: 'Owner only' });
-
-  const { targetUsername, item, addRap } = req.body;
-  const target = await User.findOne({ username: targetUsername });
-  if (!target) return res.status(404).json({ error: 'User not found' });
-
-  if (item) target.items.push(item);
-  if (addRap) target.rap += Number(addRap);
-  await target.save();
-
-  res.json({ success: true });
-});
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log('Server running on port ' + PORT));
+app.listen(PORT, () => console.log(`Rorki running on port ${PORT}`));
