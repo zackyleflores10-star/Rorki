@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - Rorki</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: #F2F4F5; color: #111216; margin: 0; padding-bottom: 40px; }
+    .navbar { background: #FFFFFF; border-bottom: 1px solid #E3E5E8; position: sticky; top: 0; z-index: 100; }
+    .nav-top { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .brand { font-weight: 900; font-size: 19px; letter-spacing: -0.5px; color: #111216; }
+    .nav-right { display: flex; align-items: center; gap: 14px; }
+    .mini-avatar { width: 28px; height: 28px; border-radius: 50%; background: #D9DADB; border: 1px solid #BDBEC0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .nav-links { display: flex; justify-content: space-around; border-top: 1px solid #F2F4F5; height: 38px; align-items: center; font-size: 14px; font-weight: 600; color: #393B3D; }
+    .nav-links span { cursor: pointer; }
+    .main { max-width: 760px; margin: 0 auto; padding: 14px; }
+    .showcase-card { background: #E3E5E8; border-radius: 10px; height: 280px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid #D9DADB; }
+    .btn-3d { position: absolute; top: 12px; right: 12px; background: #FFFFFF; border: 1px solid #BDBEC0; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 700; color: #111216; cursor: pointer; }
+    .avatar-placeholder { width: 140px; height: 210px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .profile-header { background: #FFFFFF; border-radius: 10px; padding: 16px; margin-top: 12px; border: 1px solid #E3E5E8; }
+    .identity-row { display: flex; align-items: center; gap: 14px; }
+    .headshot-wrap { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
+    .headshot { width: 76px; height: 76px; border-radius: 50%; background: #E3E5E8; border: 2px solid #FFFFFF; box-shadow: 0 1px 4px rgba(0,0,0,0.12); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .online-dot { position: absolute; bottom: 3px; right: 3px; width: 15px; height: 15px; background: #00A2FF; border: 2.5px solid #FFFFFF; border-radius: 50%; }
+    .name-block { flex: 1; min-width: 0; }
+    .display-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .display-name { font-size: 22px; font-weight: 800; color: #111216; line-height: 1.2; }
+    .badge-icon { display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .badge-verified { background: #0066FF; color: #FFFFFF; }
+    .badge-owner { background: #111216; color: #FFFFFF; }
+    .stats-inline { display: flex; gap: 14px; font-size: 13px; color: #606162; margin-top: 4px; }
+    .stats-inline strong { color: #111216; font-weight: 700; }
+    .handle { font-size: 13px; color: #606162; margin-top: 2px; }
+    .social-pills { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .pill { background: #F2F4F5; border: 1px solid #E3E5E8; border-radius: 18px; padding: 6px 14px; font-size: 13px; font-weight: 600; color: #111216; }
+    .pill span { font-weight: 400; color: #606162; }
+    .bio-section { margin-top: 14px; font-size: 14px; color: #393B3D; line-height: 1.4; }
+    .action-row { display: flex; gap: 8px; margin-top: 14px; }
+    .action-btn { flex: 1; height: 36px; background: #F2F4F5; border: 1px solid #D9DADB; border-radius: 8px; font-size: 14px; font-weight: 600; color: #111216; cursor: pointer; }
+    .action-btn:hover { background: #E3E5E8; }
+    .action-more { width: 42px; flex: none; }
+    .section-card { background: #FFFFFF; border-radius: 10px; padding: 16px; margin-top: 12px; border: 1px solid #E3E5E8; }
+    .section-title { font-size: 16px; font-weight: 700; margin: 0 0 12px; color: #111216; }
+    .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+    .item-tile { background: #F2F4F5; border: 1px solid #E3E5E8; border-radius: 8px; padding: 10px; text-align: center; }
+    .item-thumb { width: 64px; height: 64px; margin: 0 auto 8px; background: #E3E5E8; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+    .item-name { font-size: 12px; font-weight: 600; color: #111216; word-break: break-word; }
+    .owner-card { border: 1.5px solid #111216; }
+    .owner-grid { display: grid; gap: 8px; }
+    input { width: 100%; height: 38px; padding: 0 12px; border: 1px solid #BDBEC0; border-radius: 6px; font-size: 14px; background: #F2F4F5; color: #111216; }
+    .btn-submit { height: 38px; background: #111216; color: #FFFFFF; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .status-text { font-size: 13px; color: #067647; margin-top: 6px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-top">
+      <div class="nav-left">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111216" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span class="brand">RORKI</span>
+      </div>
+      <div class="nav-right">
+        <div class="mini-avatar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#606162"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+        </div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111216" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111216" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+    </div>
+    <div class="nav-links">
+      <span>Charts</span>
+      <span>Marketplace</span>
+      <span>Create</span>
+      <span>Currency</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="showcase-card">
+      <button class="btn-3d" id="toggle3d" onclick="toggleMode()">3D</button>
+      <div class="avatar-placeholder">
+        <svg width="110" height="180" viewBox="0 0 110 180">
+          <rect x="37" y="8" width="36" height="34" rx="8" fill="#A3A5A8"/>
+          <circle cx="49" cy="22" r="2.2" fill="#111216"/>
+          <circle cx="61" cy="22" r="2.2" fill="#111216"/>
+          <path d="M48 30 Q55 35 62 30" stroke="#111216" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <rect x="30" y="45" width="50" height="62" rx="3" fill="#008080"/>
+          <rect x="58" y="54" width="11" height="11" transform="rotate(15 63 59)" fill="#FFFFFF" opacity="0.85"/>
+          <rect x="5" y="45" width="22" height="62" rx="3" fill="#A3A5A8"/>
+          <rect x="83" y="45" width="22" height="62" rx="3" fill="#A3A5A8"/>
+          <rect x="30" y="110" width="23" height="64" rx="3" fill="#A3A5A8"/>
+          <rect x="57" y="110" width="23" height="64" rx="3" fill="#A3A5A8"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="profile-header">
+      
+        <div class="headshot-wrap">
+          <div class="headshot">
+            <svg width="54" height="54" viewBox="0 0 60 60">
+              <rect x="12" y="10" width="36" height="34" rx="9" fill="#A3A5A8"/>
+              <circle cx="24" cy="24" r="2.3" fill="#111216"/>
+              <circle cx="36" cy="24" r="2.3" fill="#111216"/>
+              <path d="M23 32 Q30 37 37 32" stroke="#111216" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <rect x="6" y="46" width="48" height="16" rx="4" fill="#008080"/>
+            </svg>
+          </div>
+          <div class="online-dot"></div>
+        </div>
+
+        <div class="name-block">
+          <div class="display-row">
+            <span class="display-name" id="displayName">Loading...</span>
+            <span id="badgeContainer"></span>
+          </div>
+          <div class="stats-inline">
+            <span>RAP <strong id="rap">0</strong></span>
+            <span>Trade value <strong id="tradeVal">0</strong></span>
+          </div>
+          <div class="handle" id="handleName">@user</div>
+        </div>
+      </div>
+
+      <div class="social-pills">
+        <div class="pill">0 <span>Friends</span></div>
+        <div class="pill">0 <span>Followers</span></div>
+        <div class="pill">0 <span>Following</span></div>
+      </div>
+
+      <div class="bio-section" id="bioText">No bio yet</div>
+
+      <div class="action-row">
+        <button class="action-btn">Edit profile</button>
+        <button class="action-btn">Edit avatar</button>
+        <button class="action-btn action-more">...</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h3 class="section-title">Inventory</h3>
+      <div class="items-grid" id="itemsGrid">
+        <div style="font-size: 13px; color: #606162;">No items owned yet.</div>
+      </div>
+    </div>
+
+    <div class="section-card owner-card" id="ownerPanel" style="display:none;">
+      <h3 class="section-title">Owner Control Panel</h3>
+      <div class="owner-grid">
+        <input id="targetUser" placeholder="Target Username" />
+        <input id="itemName" placeholder="Item Name (e.g. Dominus Aureus)" />
+        <input id="rapAmount" type="number" placeholder="Add RAP (e.g. 50000)" />
+        <button class="btn-submit" onclick="grantItem()">Grant Item and RAP</button>
+      </div>
+      <div class="status-text" id="status"></div>
+    </div>
+  </main>
+
+  <script>
+    let is3D = true;
+    function toggleMode() {
+      is3D = !is3D;
+      document.getElementById('toggle3d').innerText = is3D ? '3D' : '2D';
+    }
+
+    async function loadProfile() {
+      const res = await fetch('/api/me');
+      if (!res.ok) return window.location.href = '/';
+      const user = await res.json();
+
+      document.getElementById('displayName').innerText = user.username;
+      document.getElementById('handleName').innerText = '@' + user.username;
+      document.getElementById('rap').innerText = user.rap.toLocaleString();
+      document.getElementById('tradeVal').innerText = user.rap.toLocaleString();
+      document.getElementById('bioText').innerText = user.bio || 'No bio yet';
+
+      const badges = [];
+      if (user.role === 'owner') {
+        badges.push('<span class="badge-icon badge-verified">Verified</span>');
+        badges.push('<span class="badge-icon badge-owner">Owner</span>');
+        document.getElementById('ownerPanel').style.display = 'block';
+      }
+      document.getElementById('badgeContainer').innerHTML = badges.join(' ');
+
+      const grid = document.getElementById('itemsGrid');
+      if (user.items && user.items.length > 0) {
+        grid.innerHTML = user.items.map(item => '<div class="item-tile"><div class="item-thumb"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#393B3D" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/></svg></div><div class="item-name">' + item + '</div></div>').join('');
+      }
+    }
+
+    async function grantItem() {
+      const targetUsername = document.getElementById('targetUser').value.trim();
+      const item = document.getElementById('itemName').value.trim();
+      const addRap = document.getElementById('rapAmount').value;
+      const status = document.getElementById('status');
+
+      const res = await fetch('/api/owner/grant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetUsername, item, addRap })
+      });
+      const data = await res.json();
+      status.innerText = data.success ? 'Updated user successfully.' : (data.error || 'Error');
+      loadProfile();
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>
